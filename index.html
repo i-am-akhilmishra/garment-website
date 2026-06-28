@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ORAT — Premium Indian Garment Manufacturer. Suits, Sherwanis, Kurtis & Bespoke Ethnic Wear for global clients." />
+  <title>ORAT — Woven With Purpose</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r158 -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Lenis smooth scroll -->
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+  <style>
+/* ============================================================
+   DESIGN TOKENS
+============================================================ */
+:root {
+  --bg:       #0A0A08;
+  --surface:  #111110;
+  --gold:     #C9A84C;
+  --gold-dim: #7A6030;
+  --cream:    #F5EDD8;
+  --stone:    #8C8476;
+  --thread:   #E8DCC8;
+  --radius:   4px;
+  --ease:     cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   RESET
+============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--cream);
+  overflow-x: hidden;
+  cursor: none;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+button { cursor: none; border: none; background: none; font-family: inherit; }
+input, textarea, select { font-family: inherit; }
+
+/* ============================================================
+   CUSTOM CURSOR
+============================================================ */
+.c-dot {
+  position: fixed; z-index: 99999;
+  width: 8px; height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  pointer-events: none;
+  top: 0; left: 0;
+  transform: translate(-50%, -50%);
+  transition: width .2s, height .2s;
+  will-change: transform;
+}
+.c-ring {
+  position: fixed; z-index: 99998;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(201,168,76,.5);
+  border-radius: 50%;
+  pointer-events: none;
+  top: 0; left: 0;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+  transition: width .3s var(--ease), height .3s var(--ease), opacity .3s;
+}
+.c-hover .c-dot { width: 14px; height: 14px; }
+.c-hover .c-ring { width: 52px; height: 52px; opacity: .3; }
+
+/* ============================================================
+   SCROLL PROGRESS
+============================================================ */
+#sp {
+  position: fixed; top: 0; left: 0; z-index: 9990;
+  height: 2px; width: 0;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+  pointer-events: none;
+}
+
+/* ============================================================
+   PRELOADER
+============================================================ */
+#preloader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 32px;
+}
+#pl-svg { width: 100px; height: 100px; }
+#pl-svg path, #pl-svg circle { fill: none; stroke: var(--gold); stroke-width: .8; }
+#pl-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(40px, 8vw, 72px);
+  font-weight: 300; letter-spacing: .55em;
+  color: var(--cream); overflow: hidden;
+  padding-right: .55em; /* account for letter spacing on last char */
+}
+#pl-text span { display: inline-block; transform: translateY(110%); opacity: 0; }
+#pl-sub {
+  font-size: 10px; letter-spacing: .32em; text-transform: uppercase;
+  color: var(--stone); opacity: 0;
+}
+
+/* ============================================================
+   NAVBAR
+============================================================ */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 26px 48px;
+  transition: padding .4s ease, background .4s ease, border .4s ease;
+}
+#nav.scrolled {
+  padding: 16px 48px;
+  background: rgba(10,10,8,.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(201,168,76,.08);
+}
+.n-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 600;
+  color: var(--cream); letter-spacing: .15em;
+}
+.n-logo em { color: var(--gold); font-style: normal; }
+.n-links { display: flex; align-items: center; gap: 36px; }
+.n-links a {
+  font-size: 11px; font-weight: 500;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--stone); position: relative;
+  transition: color .35s ease;
+}
+.n-links a::after {
+  content: ''; position: absolute;
+  bottom: -3px; left: 0; width: 0; height: 1px;
+  background: var(--gold); transition: width .35s ease;
+}
+.n-links a:hover { color: var(--gold); }
+.n-links a:hover::after { width: 100%; }
+.n-cta {
+  padding: 9px 22px;
+  border: 1px solid var(--gold) !important;
+  color: var(--gold) !important;
+  transition: background .35s ease, color .35s ease !important;
+}
+.n-cta::after { display: none !important; }
+.n-cta:hover { background: var(--gold) !important; color: var(--bg) !important; }
+.n-burger { display: none; flex-direction: column; gap: 5px; padding: 4px; }
+.n-burger span { display: block; width: 22px; height: 1.5px; background: var(--cream); transition: .3s; }
+#nav-mob {
+  display: none; position: fixed; inset: 0; z-index: 890;
+  background: var(--bg); flex-direction: column;
+  align-items: center; justify-content: center; gap: 28px;
+}
+#nav-mob.open { display: flex; }
+#nav-mob a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px; font-weight: 300;
+  color: var(--stone); letter-spacing: .06em;
+  transition: color .3s;
+}
+#nav-mob a:hover { color: var(--gold); }
+#nm-close {
+  position: absolute; top: 28px; right: 48px;
+  font-size: 22px; color: var(--stone);
+  transition: color .3s; cursor: none;
+}
+#nm-close:hover { color: var(--gold); }
+
+/* ============================================================
+   HERO
+============================================================ */
+#hero {
+  position: relative; height: 100vh; min-height: 600px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: var(--bg);
+}
+#hero-cv {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+}
+.hero-vig {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at center,
+    transparent 10%, rgba(10,10,8,.55) 58%, rgba(10,10,8,.92) 100%);
+}
+.hero-cnt {
+  position: relative; z-index: 2;
+  text-align: center; padding: 0 24px; max-width: 880px;
+}
+.h-eye {
+  display: block; font-size: 10px; letter-spacing: .38em;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 28px; opacity: 0; transform: translateY(16px);
+}
+.h-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(52px, 8.5vw, 96px);
+  font-weight: 300; line-height: 1.04;
+  letter-spacing: -.02em; color: var(--cream);
+  margin-bottom: 22px; opacity: 0; transform: translateY(40px);
+}
+.h-sub {
+  font-size: 12px; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--stone);
+  margin-bottom: 52px; opacity: 0; transform: translateY(16px);
+}
+.h-cta {
+  display: inline-block; padding: 14px 44px;
+  border: 1px solid var(--gold); color: var(--gold);
+  font-size: 11px; font-weight: 500;
+  letter-spacing: .2em; text-transform: uppercase;
+  position: relative; overflow: hidden;
+  opacity: 0; transform: translateY(16px);
+  transition: color .4s ease;
+}
+.h-cta::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--gold); transform: translateX(-101%);
+  transition: transform .4s var(--ease);
+}
+.h-cta:hover::before { transform: translateX(0); }
+.h-cta:hover { color: var(--bg); }
+.h-cta span { position: relative; z-index: 1; }
+.hero-scroll {
+  position: absolute; bottom: 36px; left: 50%;
+  transform: translateX(-50%); z-index: 2;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  opacity: 0;
+}
+.scroll-line {
+  width: 1px; height: 44px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: spulse 2s ease-in-out infinite;
+}
+.hero-scroll span {
+  font-size: 9px; letter-spacing: .3em;
+  text-transform: uppercase; color: var(--stone);
+}
+@keyframes spulse {
+  0%, 100% { opacity: .3; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.15); }
+}
+
+/* ============================================================
+   MARQUEE
+============================================================ */
+.mq-section {
+  overflow: hidden;
+  border-top: 1px solid rgba(201,168,76,.12);
+  border-bottom: 1px solid rgba(201,168,76,.12);
+  background: var(--surface); padding: 18px 0;
+}
+.mq-track {
+  display: flex; align-items: center;
+  white-space: nowrap;
+  animation: marqueeRoll 28s linear infinite;
+  will-change: transform;
+}
+.mq-section:hover .mq-track { animation-play-state: paused; }
+.mq-item {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(18px, 2.2vw, 26px);
+  color: var(--gold); padding: 0 44px; flex-shrink: 0;
+}
+.mq-dot { color: var(--gold-dim); padding: 0 4px; }
+@keyframes marqueeRoll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ============================================================
+   ABOUT — Horizontal Scroll
+============================================================ */
+.about-outer { overflow: hidden; }
+.about-pin {
+  display: flex; flex-direction: row;
+  height: 100vh; will-change: transform;
+}
+.a-panel {
+  min-width: 100vw; height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; flex-shrink: 0;
+}
+/* Panel 1 */
+.a-p1 { background: var(--surface); }
+.p-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: .22; filter: grayscale(20%);
+}
+.p-ov {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(10,10,8,.85) 0%, rgba(10,10,8,.3) 100%);
+}
+.p-cnt {
+  position: relative; z-index: 2;
+  max-width: 540px; padding: 48px;
+}
+.p-lbl {
+  display: block; font-size: 10px; letter-spacing: .3em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 20px;
+}
+.p-ttl {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(38px, 4.5vw, 60px); font-weight: 300;
+  color: var(--cream); line-height: 1.1; margin-bottom: 24px;
+}
+.p-body { font-size: 14px; line-height: 1.85; color: var(--stone); }
+/* Panel 2 — Stats */
+.a-p2 { background: var(--bg); flex-direction: column; gap: 0; }
+.a-p2-ttl {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(24px, 3vw, 38px); font-weight: 300;
+  color: var(--cream); text-align: center;
+  letter-spacing: .04em; padding: 0 24px; margin-bottom: 60px;
+}
+.stats-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1px; background: rgba(201,168,76,.1);
+  width: 100%; max-width: 880px;
+}
+.s-box { background: var(--bg); padding: 56px 44px; text-align: center; }
+.s-num {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(44px, 6vw, 76px); font-weight: 300;
+  color: var(--gold); line-height: 1; margin-bottom: 14px;
+}
+.s-lbl { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--stone); }
+/* Panel 3 */
+.a-p3 { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); }
+.p3-left {
+  padding: 80px 64px;
+  display: flex; flex-direction: column; justify-content: center;
+  border-right: 1px solid rgba(201,168,76,.08);
+}
+.p3-right {
+  display: flex; align-items: center; justify-content: center; padding: 48px;
+}
+.stitch-svg { width: min(380px, 80%); height: auto; opacity: .75; }
+.promise-list { display: flex; flex-direction: column; gap: 14px; margin-top: 32px; }
+.pr-item {
+  display: flex; gap: 14px; align-items: flex-start;
+  font-size: 13px; color: var(--stone); line-height: 1.75;
+}
+.pr-item::before { content: '—'; color: var(--gold); flex-shrink: 0; margin-top: 2px; }
+
+/* ============================================================
+   PRODUCTS
+============================================================ */
+.prod-section { padding: 120px 0; background: var(--bg); }
+.sec-hdr { text-align: center; margin-bottom: 80px; padding: 0 24px; }
+.sec-eye {
+  display: block; font-size: 10px; letter-spacing: .32em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 14px;
+}
+.sec-ttl {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(34px, 5vw, 54px); font-weight: 300;
+  color: var(--cream); line-height: 1.12;
+}
+.sec-div {
+  width: 44px; height: 1px; background: var(--gold); margin: 22px auto 0;
+}
+.prod-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 2px; padding: 0 24px;
+  max-width: 1360px; margin: 0 auto;
+}
+.p-card {
+  background: var(--surface); position: relative;
+  overflow: hidden; cursor: none;
+  transform-style: preserve-3d;
+}
+.p-card-img {
+  width: 100%; aspect-ratio: 3/4; object-fit: cover;
+  display: block; transition: transform .6s var(--ease), filter .5s ease;
+  filter: saturate(.75);
+}
+.p-card:hover .p-card-img { transform: scale(1.05); filter: saturate(1); }
+.p-card-body { padding: 22px 24px 28px; }
+.p-card-cat {
+  display: block; font-size: 9px; letter-spacing: .28em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+}
+.p-card-ttl {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 400; color: var(--cream); margin-bottom: 8px;
+}
+.p-card-dsc { font-size: 12px; color: var(--stone); line-height: 1.65; }
+.p-card-lnk {
+  display: inline-block; margin-top: 18px;
+  font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--gold); border-bottom: 1px solid var(--gold-dim);
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .4s ease, transform .4s ease;
+  padding-bottom: 3px;
+}
+.p-card:hover .p-card-lnk { opacity: 1; transform: translateY(0); }
+/* Gold shimmer sweep */
+.p-card::after {
+  content: ''; position: absolute;
+  top: -50%; left: -80%; width: 50%; height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(201,168,76,.07), transparent);
+  transform: skewX(-15deg); pointer-events: none; z-index: 3;
+  transition: left .7s ease;
+}
+.p-card:hover::after { left: 160%; }
+
+/* ============================================================
+   PROCESS TIMELINE
+============================================================ */
+.proc-section { padding: 120px 0; background: var(--surface); }
+.proc-wrap {
+  max-width: 860px; margin: 0 auto; padding: 0 24px;
+  position: relative;
+}
+.proc-line {
+  position: absolute; left: 50%; top: 40px; bottom: 40px;
+  width: 1px; transform: translateX(-50%);
+  background: transparent;
+  overflow: visible;
+}
+.proc-line svg { position: absolute; top: 0; left: -1px; width: 2px; height: 100%; }
+.proc-line-path {
+  stroke: var(--gold); stroke-width: 1;
+  fill: none;
+  stroke-dasharray: 2000; stroke-dashoffset: 2000;
+}
+.proc-steps { display: flex; flex-direction: column; gap: 72px; padding: 40px 0; }
+.proc-step {
+  display: grid; grid-template-columns: 1fr 52px 1fr;
+  align-items: center;
+}
+.step-c { padding: 28px 32px; }
+.step-c.r { text-align: right; }
+.step-num {
+  display: block; font-size: 10px; letter-spacing: .3em;
+  color: var(--gold-dim); margin-bottom: 12px;
+}
+.step-t {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px; font-weight: 400; color: var(--cream); margin-bottom: 10px;
+}
+.step-d { font-size: 12px; color: var(--stone); line-height: 1.72; }
+.step-node {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 1px solid var(--gold); background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px; color: var(--gold);
+  flex-shrink: 0; z-index: 2;
+}
+.step-empty { /* spacer */ }
+
+/* ============================================================
+   FABRIC PARALLAX
+============================================================ */
+.fab-panel {
+  position: relative; height: 100vh;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: flex-end;
+  padding: 0 80px;
+}
+.fab-bg {
+  position: absolute;
+  top: -20%; left: -5%; right: -5%; bottom: -20%;
+  object-fit: cover; width: 110%; height: 140%;
+  filter: saturate(.6) brightness(.4);
+  will-change: transform;
+}
+.fab-ov {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(90deg,
+    rgba(10,10,8,.2) 0%, transparent 40%, rgba(10,10,8,.65) 100%);
+}
+.fab-txt {
+  position: relative; z-index: 2;
+  text-align: right; max-width: 400px;
+}
+.fab-ghost {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(80px, 14vw, 160px); font-weight: 300;
+  color: transparent; -webkit-text-stroke: 1px rgba(201,168,76,.15);
+  line-height: 1; position: absolute; right: -8px; top: -48px;
+  letter-spacing: -.04em; pointer-events: none; user-select: none;
+}
+.fab-origin {
+  font-size: 10px; letter-spacing: .26em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 8px; display: block;
+}
+.fab-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(30px, 4vw, 50px); font-weight: 300;
+  color: var(--cream); line-height: 1.1; margin-bottom: 0;
+}
+.fab-div { width: 36px; height: 1px; background: var(--gold); margin: 18px 0 18px auto; }
+.fab-gsm { font-size: 12px; color: var(--stone); line-height: 1.6; }
+
+/* ============================================================
+   TESTIMONIALS
+============================================================ */
+.test-section { padding: 120px 0; background: var(--surface); overflow: hidden; }
+.test-inner { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+.test-stage {
+  perspective: 1100px; position: relative;
+  height: 380px; margin-top: 80px;
+}
+.t-card {
+  position: absolute; top: 0; left: 50%;
+  width: min(540px, 90vw);
+  background: var(--bg);
+  border: 1px solid rgba(201,168,76,.1);
+  padding: 44px 48px; border-radius: var(--radius);
+  opacity: 0; transition: all .55s var(--ease);
+  backface-visibility: hidden;
+  transform: translateX(-50%) translateZ(-300px) rotateY(20deg);
+}
+.t-card.tc-active {
+  opacity: 1; z-index: 2;
+  transform: translateX(-50%) translateZ(0) rotateY(0deg);
+}
+.t-card.tc-prev {
+  opacity: .25; z-index: 1;
+  transform: translateX(calc(-50% - 130px)) translateZ(-200px) rotateY(14deg);
+}
+.t-card.tc-next {
+  opacity: .25; z-index: 1;
+  transform: translateX(calc(-50% + 130px)) translateZ(-200px) rotateY(-14deg);
+}
+.t-stars { display: flex; gap: 4px; margin-bottom: 22px; }
+.t-stars svg { fill: var(--gold); width: 14px; height: 14px; }
+.t-quote {
+  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-size: clamp(16px, 2.2vw, 22px); font-weight: 300;
+  color: var(--cream); line-height: 1.65; margin-bottom: 32px;
+}
+.t-author { display: flex; gap: 14px; align-items: center; }
+.t-av {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--gold-dim); flex-shrink: 0; overflow: hidden;
+}
+.t-name { font-size: 13px; font-weight: 500; color: var(--cream); margin-bottom: 2px; }
+.t-meta { font-size: 10px; letter-spacing: .1em; color: var(--stone); }
+.t-dots { display: flex; justify-content: center; gap: 8px; margin-top: 48px; }
+.t-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--stone); cursor: none;
+  transition: background .3s, transform .3s;
+}
+.t-dot.active { background: var(--gold); transform: scale(1.5); }
+
+/* ============================================================
+   CONTACT
+============================================================ */
+#contact {
+  position: relative; padding: 120px 0 80px;
+  overflow: hidden; background: var(--bg);
+}
+#ct-cv { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ct-inner {
+  position: relative; z-index: 1;
+  max-width: 780px; margin: 0 auto; padding: 0 24px;
+  text-align: center;
+}
+.ct-ttl {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 6vw, 70px); font-weight: 300;
+  color: var(--cream); line-height: 1.08; margin: 16px 0;
+}
+.ct-sub {
+  font-size: 12px; color: var(--stone);
+  letter-spacing: .14em; margin-bottom: 60px;
+}
+.ct-form { text-align: left; }
+.f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+.f-fld { position: relative; }
+.f-fld label {
+  display: block; font-size: 9px; letter-spacing: .28em;
+  text-transform: uppercase; color: var(--stone); margin-bottom: 10px;
+}
+.f-fld input, .f-fld textarea {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1px solid rgba(201,168,76,.2);
+  padding: 10px 0; color: var(--cream); font-size: 13px;
+  outline: none; transition: border-color .4s ease;
+}
+.f-fld input:focus, .f-fld textarea:focus { border-bottom-color: var(--gold); }
+.f-fld textarea { resize: none; height: 90px; margin-bottom: 36px; }
+.f-fld input::placeholder, .f-fld textarea::placeholder { color: rgba(140,132,118,.4); }
+.f-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 48px; border: 1px solid var(--gold);
+  color: var(--gold); font-size: 11px; font-weight: 500;
+  letter-spacing: .2em; text-transform: uppercase;
+  position: relative; overflow: hidden; cursor: none;
+  transition: color .4s ease; margin: 0 auto;
+}
+.f-btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--gold); transform: translateX(-101%);
+  transition: transform .4s var(--ease);
+}
+.f-btn:hover::before { transform: translateX(0); }
+.f-btn:hover { color: var(--bg); }
+.f-btn span { position: relative; z-index: 1; }
+.ripple {
+  position: absolute; border-radius: 50%;
+  background: rgba(255,255,255,.2); transform: scale(0);
+  animation: ripple .6s linear; pointer-events: none;
+}
+@keyframes ripple { to { transform: scale(4); opacity: 0; } }
+.ct-info {
+  display: flex; justify-content: center; gap: 44px; flex-wrap: wrap;
+  margin-top: 60px; padding-top: 40px;
+  border-top: 1px solid rgba(201,168,76,.08);
+}
+.ct-iitem { text-align: center; }
+.ct-ilbl {
+  font-size: 9px; letter-spacing: .28em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 6px;
+}
+.ct-ival { font-size: 13px; color: var(--stone); }
+
+/* ============================================================
+   FOOTER
+============================================================ */
+footer {
+  background: var(--surface);
+  border-top: 1px solid rgba(201,168,76,.12);
+  padding: 44px 0;
+}
+.ft-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 20px;
+}
+.ft-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 600; color: var(--cream); letter-spacing: .14em;
+}
+.ft-logo em { color: var(--gold); font-style: normal; }
+.ft-links { display: flex; gap: 28px; flex-wrap: wrap; }
+.ft-links a {
+  font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--stone); transition: color .3s;
+}
+.ft-links a:hover { color: var(--gold); }
+.ft-social { display: flex; gap: 18px; }
+.ft-social a {
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--stone); transition: color .3s;
+}
+.ft-social a:hover { color: var(--gold); }
+.ft-copy {
+  width: 100%; text-align: center;
+  font-size: 10px; color: rgba(140,132,118,.45);
+  letter-spacing: .1em; padding-top: 20px;
+  margin-top: 8px; border-top: 1px solid rgba(201,168,76,.06);
+}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 768px) {
+  body { cursor: auto; }
+  .c-dot, .c-ring { display: none; }
+  #nav { padding: 18px 24px; }
+  #nav.scrolled { padding: 14px 24px; }
+  .n-links { display: none; }
+  .n-burger { display: flex; }
+  #nm-close { right: 24px; }
+  .prod-grid { grid-template-columns: 1fr; padding: 0 16px; }
+  .a-p3 { grid-template-columns: 1fr; }
+  .p3-right { display: none; }
+  .p3-left { padding: 40px 32px; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .proc-step { grid-template-columns: 40px 1fr; gap: 12px; }
+  .step-empty { display: none; }
+  .step-c { padding: 12px 16px; }
+  .step-c.r { text-align: left; }
+  .proc-line { left: 20px; }
+  .fab-panel { padding: 0 24px; justify-content: flex-start; }
+  .fab-txt { text-align: left; }
+  .fab-ghost { display: none; }
+  .fab-div { margin: 18px 0; }
+  .test-stage { height: 480px; }
+  .t-card { padding: 28px 28px; }
+  .t-card.tc-prev, .t-card.tc-next { opacity: 0; }
+  .f-row { grid-template-columns: 1fr; }
+  .ct-info { gap: 24px; }
+  .ft-inner { flex-direction: column; align-items: center; text-align: center; padding: 0 24px; }
+  .ft-links { justify-content: center; }
+  .about-outer { overflow: visible; }
+  .about-pin { flex-direction: column; height: auto; }
+  .a-panel { min-width: 100%; height: auto; min-height: 100vh; }
+  .a-p3 { min-height: auto; padding: 60px 0; }
+}
+  </style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="c-dot" id="cDot"></div>
+<div class="c-ring" id="cRing"></div>
+
+<!-- SCROLL PROGRESS -->
+<div id="sp"></div>
+
+<!-- ============================================================
+     PRELOADER
+============================================================ -->
+<div id="preloader">
+  <svg id="pl-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle id="pl-c1" cx="50" cy="50" r="44"/>
+    <circle id="pl-c2" cx="50" cy="50" r="30"/>
+    <path id="pl-p1" d="M50 6 L56 30 L50 22 L44 30 Z"/>
+    <path id="pl-p2" d="M94 50 L70 56 L78 50 L70 44 Z"/>
+    <path id="pl-p3" d="M50 94 L44 70 L50 78 L56 70 Z"/>
+    <path id="pl-p4" d="M6 50 L30 44 L22 50 L30 56 Z"/>
+    <path id="pl-orn" d="M50,6 C72,14 90,32 94,50 C90,72 72,90 50,94 C28,90 10,72 6,50 C10,28 28,10 50,6 Z"/>
+    <circle cx="50" cy="50" r="3" fill="#C9A84C" stroke="none"/>
+  </svg>
+  <div id="pl-text">
+    <span>C</span><span>R</span><span>A</span><span>F</span><span>T</span><span>E</span><span>D</span>
+  </div>
+  <div id="pl-sub">Garments That Tell a Story</div>
+</div>
+
+<!-- ============================================================
+     NAVBAR
+============================================================ -->
+<nav id="nav">
+  <a href="#" class="n-logo">OR<em>A</em>T</a>
+  <div class="n-links">
+    <a href="#about">About</a>
+    <a href="products.html">Collections</a>
+    <a href="sustainability.html">Sustainability</a>
+    <a href="blog.html">Journal</a>
+    <a href="#contact" class="n-cta">Get a Quote</a>
+  </div>
+  <button class="n-burger" id="nBurger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div id="nav-mob">
+  <button id="nm-close" aria-label="Close menu">✕</button>
+  <a href="#about" onclick="closeMobNav()">About</a>
+  <a href="products.html">Collections</a>
+  <a href="sustainability.html">Sustainability</a>
+  <a href="blog.html">Journal</a>
+  <a href="#contact" onclick="closeMobNav()">Get a Quote</a>
+</div>
+
+<!-- ============================================================
+     HERO — WebGL Fabric
+============================================================ -->
+<section id="hero">
+  <canvas id="hero-cv"></canvas>
+  <div class="hero-vig"></div>
+  <div class="hero-cnt">
+    <span class="h-eye">Premium Indian Craftsmanship · Est. 1999</span>
+    <h1 class="h-title">WOVEN WITH<br>PURPOSE</h1>
+    <p class="h-sub">Suits · Sherwanis · Kurtis · Bespoke Ethnic</p>
+    <a href="products.html" class="h-cta"><span>Explore Collection →</span></a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     MARQUEE
+============================================================ -->
+<div class="mq-section" aria-hidden="true">
+  <div class="mq-track" id="mqTrack">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<!-- ============================================================
+     ABOUT — Horizontal Scroll (3 panels)
+============================================================ -->
+<div id="about" class="about-outer">
+  <div class="about-pin" id="aboutPin">
+
+    <!-- Panel 1: The Craft -->
+    <div class="a-panel a-p1">
+      <img class="p-bg" src="https://picsum.photos/seed/weaving-fabric/1600/900" alt="" loading="lazy"/>
+      <div class="p-ov"></div>
+      <div class="p-cnt">
+        <span class="p-lbl">01 / The Craft</span>
+        <h2 class="p-ttl">Decades of<br>Meticulous<br>Craftsmanship</h2>
+        <p class="p-body">Every thread in an ORAT garment carries the weight of tradition and the precision of modern technique. We believe clothing is not merely worn — it is experienced.</p>
+      </div>
+    </div>
+
+    <!-- Panel 2: The Thread (Stats) -->
+    <div class="a-panel a-p2">
+      <p class="a-p2-ttl">Numbers that speak<br>for themselves</p>
+      <div class="stats-grid">
+        <div class="s-box">
+          <span class="s-num" data-count="25" data-suffix="+">0+</span>
+          <span class="s-lbl">Years of Legacy</span>
+        </div>
+        <div class="s-box">
+          <span class="s-num" data-count="10" data-suffix="K+">0K+</span>
+          <span class="s-lbl">Garments / Month</span>
+        </div>
+        <div class="s-box">
+          <span class="s-num" data-count="8" data-suffix="">0</span>
+          <span class="s-lbl">Export Countries</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3: The Promise -->
+    <div class="a-panel a-p3">
+      <div class="p3-left">
+        <span class="p-lbl">03 / The Promise</span>
+        <h2 class="p-ttl">Our Commitment<br>to You</h2>
+        <ul class="promise-list">
+          <li class="pr-item">We use only the materials you specify — no substitutions, ever.</li>
+          <li class="pr-item">Your delivery date is our deadline — not a suggestion.</li>
+          <li class="pr-item">Every garment passes a 12-point quality inspection before shipment.</li>
+          <li class="pr-item">Transparent pricing, zero hidden fees, open communication always.</li>
+        </ul>
+      </div>
+      <div class="p3-right">
+        <svg class="stitch-svg" id="stitchSvg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path id="sp1" d="M200,16 C290,16 384,110 384,200 C384,290 290,384 200,384 C110,384 16,290 16,200 C16,110 110,16 200,16 Z" stroke="#C9A84C" stroke-width=".6" stroke-dasharray="1200" stroke-dashoffset="1200"/>
+          <path id="sp2" d="M200,60 C268,60 340,132 340,200 C340,268 268,340 200,340 C132,340 60,268 60,200 C60,132 132,60 200,60 Z" stroke="#C9A84C" stroke-width=".5" stroke-dasharray="880" stroke-dashoffset="880" opacity=".6"/>
+          <path id="sp3" d="M200,104 C248,104 296,152 296,200 C296,248 248,296 200,296 C152,296 104,248 104,200 C104,152 152,104 200,104 Z" stroke="#C9A84C" stroke-width=".4" stroke-dasharray="580" stroke-dashoffset="580" opacity=".4"/>
+          <g stroke="#C9A84C" stroke-width=".4" opacity=".2">
+            <line x1="200" y1="16" x2="200" y2="384"/>
+            <line x1="16" y1="200" x2="384" y2="200"/>
+            <line x1="82" y1="82" x2="318" y2="318"/>
+            <line x1="318" y1="82" x2="82" y2="318"/>
+          </g>
+          <circle cx="200" cy="200" r="5" fill="#C9A84C" opacity=".9"/>
+          <circle cx="200" cy="200" r="12" stroke="#C9A84C" stroke-width=".4" fill="none" opacity=".4"/>
+        </svg>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     PRODUCTS GRID — 3D Tilt Cards
+============================================================ -->
+<section class="prod-section" id="collections">
+  <div class="sec-hdr">
+    <span class="sec-eye">Our Collections</span>
+    <h2 class="sec-ttl">Garments for Every<br>Occasion &amp; Culture</h2>
+    <div class="sec-div"></div>
+  </div>
+  <div class="prod-grid">
+
+    <div class="p-card" data-tilt>
+      <img class="p-card-img" src="https://picsum.photos/seed/formal-suit-dark/600/800" alt="Formal Suits" loading="lazy"/>
+      <div class="p-card-body">
+        <span class="p-card-cat">Menswear</span>
+        <h3 class="p-card-ttl">Formal Suits</h3>
+        <p class="p-card-dsc">Precision-tailored in superfine wool and blended fabrics. From boardroom to banquet.</p>
+        <a href="products.html" class="p-card-lnk">View Range →</a>
+      </div>
+    </div>
+
+    <div class="p-card" data-tilt>
+      <img class="p-card-img" src="https://picsum.photos/seed/sherwani-gold/600/800" alt="Sherwanis" loading="lazy"/>
+      <div class="p-card-body">
+        <span class="p-card-cat">Ethnic Menswear</span>
+        <h3 class="p-card-ttl">Sherwanis</h3>
+        <p class="p-card-dsc">Regal silhouettes adorned with intricate embroidery. Made for the most sacred moments.</p>
+        <a href="products.html" class="p-card-lnk">View Range →</a>
+      </div>
+    </div>
+
+    <div class="p-card" data-tilt>
+      <img class="p-card-img" src="https://picsum.photos/seed/kurti-women-fabric/600/800" alt="Kurtis" loading="lazy"/>
+      <div class="p-card-body">
+        <span class="p-card-cat">Womenswear</span>
+        <h3 class="p-card-ttl">Kurtis &amp; Sets</h3>
+        <p class="p-card-dsc">Contemporary silhouettes rooted in Indian tradition. Breathable fabrics, vibrant prints.</p>
+        <a href="products.html" class="p-card-lnk">View Range →</a>
+      </div>
+    </div>
+
+    <div class="p-card" data-tilt>
+      <img class="p-card-img" src="https://picsum.photos/seed/bridal-red-indian/600/800" alt="Bridal" loading="lazy"/>
+      <div class="p-card-body">
+        <span class="p-card-cat">Bridal Couture</span>
+        <h3 class="p-card-ttl">Bridal Collection</h3>
+        <p class="p-card-dsc">Hand-embroidered lehengas, sarees, and bridal sets. Every stitch tells your story.</p>
+        <a href="products.html" class="p-card-lnk">View Range →</a>
+      </div>
+    </div>
+
+    <div class="p-card" data-tilt>
+      <img class="p-card-img" src="https://picsum.photos/seed/corporate-wear-uniform/600/800" alt="Corporate" loading="lazy"/>
+      <div class="p-card-body">
+        <span class="p-card-cat">Corporate</span>
+        <h3 class="p-card-ttl">Corporate Wear</h3>
+        <p class="p-card-dsc">Uniform solutions for global brands. Consistent quality at scale, your identity built in.</p>
+        <a href="products.html" class="p-card-lnk">View Range →</a>
+      </div>
+    </div>
+
+    <div class="p-card" data-tilt>
+      <img class="p-card-img" src="https://picsum.photos/seed/ethnic-indian-wear/600/800" alt="Ethnic Sets" loading="lazy"/>
+      <div class="p-card-body">
+        <span class="p-card-cat">Ethnic Wear</span>
+        <h3 class="p-card-ttl">Ethnic Sets</h3>
+        <p class="p-card-dsc">Coordinated ethnic coordinates that blend tradition and modern styling effortlessly.</p>
+        <a href="products.html" class="p-card-lnk">View Range →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     PROCESS TIMELINE
+============================================================ -->
+<section class="proc-section" id="process">
+  <div class="sec-hdr">
+    <span class="sec-eye">How It Works</span>
+    <h2 class="sec-ttl">From Your Vision<br>to Your Wardrobe</h2>
+    <div class="sec-div"></div>
+  </div>
+  <div class="proc-wrap">
+    <div class="proc-line">
+      <svg id="procLineSvg" preserveAspectRatio="none">
+        <line x1="1" y1="0" x2="1" y2="100%"
+          id="procLine" stroke="#C9A84C" stroke-width="1"
+          stroke-dasharray="2000" stroke-dashoffset="2000"/>
+      </svg>
+    </div>
+    <div class="proc-steps">
+
+      <div class="proc-step" id="pstep1">
+        <div class="step-c r">
+          <span class="step-num">Step 01</span>
+          <h3 class="step-t">Design Consultation</h3>
+          <p class="step-d">We begin with a deep-dive session to understand your requirements, aesthetics, and occasion. Our designers co-create with you.</p>
+        </div>
+        <div class="step-node">01</div>
+        <div class="step-empty"></div>
+      </div>
+
+      <div class="proc-step" id="pstep2">
+        <div class="step-empty"></div>
+        <div class="step-node">02</div>
+        <div class="step-c">
+          <span class="step-num">Step 02</span>
+          <h3 class="step-t">Fabric Selection</h3>
+          <p class="step-d">Browse our curated library of 400+ fabric swatches — from Banarasi silk to European merino wool. We source exactly what you pay for.</p>
+        </div>
+      </div>
+
+      <div class="proc-step" id="pstep3">
+        <div class="step-c r">
+          <span class="step-num">Step 03</span>
+          <h3 class="step-t">Master Tailoring</h3>
+          <p class="step-d">Our master tailors bring your design to life with surgical precision. Each garment is inspected at every stage of construction.</p>
+        </div>
+        <div class="step-node">03</div>
+        <div class="step-empty"></div>
+      </div>
+
+      <div class="proc-step" id="pstep4">
+        <div class="step-empty"></div>
+        <div class="step-node">04</div>
+        <div class="step-c">
+          <span class="step-num">Step 04</span>
+          <h3 class="step-t">Final Fitting &amp; Delivery</h3>
+          <p class="step-d">A 12-point quality check precedes every shipment. Door-to-door delivery worldwide — on the date we promise, every time.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FABRIC PARALLAX GALLERY
+============================================================ -->
+<section id="fabrics">
+
+  <div class="fab-panel">
+    <img class="fab-bg" id="fbg1" src="https://picsum.photos/seed/silkfabricgold/1600/900" alt="" loading="lazy"/>
+    <div class="fab-ov"></div>
+    <div class="fab-txt">
+      <span class="fab-ghost">01</span>
+      <span class="fab-origin">Varanasi, India</span>
+      <h3 class="fab-name">Banarasi<br>Silk</h3>
+      <div class="fab-div"></div>
+      <p class="fab-gsm">Pure silk · 120 GSM<br>Hand-woven · Zari interlace</p>
+    </div>
+  </div>
+
+  <div class="fab-panel">
+    <img class="fab-bg" id="fbg2" src="https://picsum.photos/seed/merino-wool-suit/1600/900" alt="" loading="lazy"/>
+    <div class="fab-ov"></div>
+    <div class="fab-txt">
+      <span class="fab-ghost">02</span>
+      <span class="fab-origin">Biella, Italy</span>
+      <h3 class="fab-name">Superfine<br>Merino Wool</h3>
+      <div class="fab-div"></div>
+      <p class="fab-gsm">100% Merino · 280 GSM<br>Super 130s · Wrinkle-resistant</p>
+    </div>
+  </div>
+
+  <div class="fab-panel">
+    <img class="fab-bg" id="fbg3" src="https://picsum.photos/seed/khadi-organic-cotton/1600/900" alt="" loading="lazy"/>
+    <div class="fab-ov"></div>
+    <div class="fab-txt">
+      <span class="fab-ghost">03</span>
+      <span class="fab-origin">Gujarat, India</span>
+      <h3 class="fab-name">Organic<br>Khadi Cotton</h3>
+      <div class="fab-div"></div>
+      <p class="fab-gsm">GOTS Certified · 180 GSM<br>Hand-spun · Zero pesticides</p>
+    </div>
+  </div>
+
+  <div class="fab-panel">
+    <img class="fab-bg" id="fbg4" src="https://picsum.photos/seed/belgian-linen-luxury/1600/900" alt="" loading="lazy"/>
+    <div class="fab-ov"></div>
+    <div class="fab-txt">
+      <span class="fab-ghost">04</span>
+      <span class="fab-origin">Normandy, France</span>
+      <h3 class="fab-name">Belgian<br>Linen</h3>
+      <div class="fab-div"></div>
+      <p class="fab-gsm">Flax linen · 200 GSM<br>Breathable · Zero-waste process</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============================================================
+     TESTIMONIALS — 3D Carousel
+============================================================ -->
+<section class="test-section" id="testimonials">
+  <div class="test-inner">
+    <div class="sec-hdr">
+      <span class="sec-eye">Client Stories</span>
+      <h2 class="sec-ttl">Worn &amp; Cherished<br>Around the World</h2>
+      <div class="sec-div"></div>
+    </div>
+    <div class="test-stage">
+
+      <div class="t-card tc-active" data-idx="0">
+        <div class="t-stars">
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        </div>
+        <p class="t-quote">"The Sherwani ORAT crafted for my son's wedding was beyond anything I imagined. The embroidery was flawless, the fit was perfect, and it arrived 3 days early. They have a client for life."</p>
+        <div class="t-author">
+          <div class="t-av"></div>
+          <div>
+            <div class="t-name">Arjun Mehta</div>
+            <div class="t-meta">Mumbai · Sherwani Collection</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="t-card tc-next" data-idx="1">
+        <div class="t-stars">
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        </div>
+        <p class="t-quote">"We ordered 500 corporate uniforms for our UK retail chain. The consistency, quality, and delivery timeline were all exceptional. ORAT is now our exclusive manufacturing partner."</p>
+        <div class="t-author">
+          <div class="t-av"></div>
+          <div>
+            <div class="t-name">Sarah Thompson</div>
+            <div class="t-meta">London, UK · Corporate Wear</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="t-card" data-idx="2">
+        <div class="t-stars">
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        </div>
+        <p class="t-quote">"My bridal lehenga was a dream come true. Every detail I asked for — the custom zardozi, the specific shade of blush — was executed with such care. I felt like royalty on my wedding day."</p>
+        <div class="t-author">
+          <div class="t-av"></div>
+          <div>
+            <div class="t-name">Priya Kapoor</div>
+            <div class="t-meta">Delhi · Bridal Couture</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="t-dots">
+      <div class="t-dot active" data-di="0"></div>
+      <div class="t-dot" data-di="1"></div>
+      <div class="t-dot" data-di="2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTACT — Particle Field
+============================================================ -->
+<section id="contact">
+  <canvas id="ct-cv"></canvas>
+  <div class="ct-inner">
+    <span class="sec-eye">Start the Conversation</span>
+    <h2 class="ct-ttl">LET'S BUILD YOUR<br>WARDROBE</h2>
+    <p class="ct-sub">Tell us your vision — we'll respond within 24 hours.</p>
+    <form class="ct-form" id="ctForm" novalidate>
+      <div class="f-row">
+        <div class="f-fld">
+          <label for="cName">Your Name</label>
+          <input type="text" id="cName" name="name" placeholder="Arjun Kumar" required autocomplete="name"/>
+        </div>
+        <div class="f-fld">
+          <label for="cEmail">Email Address</label>
+          <input type="email" id="cEmail" name="email" placeholder="hello@yourbrand.com" required autocomplete="email"/>
+        </div>
+      </div>
+      <div class="f-fld">
+        <label for="cMsg">Your Requirement</label>
+        <textarea id="cMsg" name="message" placeholder="Tell us about your garment — category, quantity, occasion, timeline..." required></textarea>
+      </div>
+      <div style="text-align:center;">
+        <button type="submit" class="f-btn" id="fBtn"><span>Send Enquiry →</span></button>
+      </div>
+    </form>
+    <div class="ct-info">
+      <div class="ct-iitem">
+        <p class="ct-ilbl">Address</p>
+        <p class="ct-ival">Your City, India</p>
+      </div>
+      <div class="ct-iitem">
+        <p class="ct-ilbl">WhatsApp</p>
+        <p class="ct-ival">+91 XXXXX XXXXX</p>
+      </div>
+      <div class="ct-iitem">
+        <p class="ct-ilbl">Email</p>
+        <p class="ct-ival">hello@orat.com</p>
+      </div>
+      <div class="ct-iitem">
+        <p class="ct-ilbl">Response Time</p>
+        <p class="ct-ival">Within 24 Hours</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer>
+  <div class="ft-inner">
+    <div class="ft-logo">OR<em>A</em>T</div>
+    <nav class="ft-links">
+      <a href="#about">About</a>
+      <a href="products.html">Collections</a>
+      <a href="sustainability.html">Sustainability</a>
+      <a href="blog.html">Journal</a>
+      <a href="careers.html">Careers</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="ft-social">
+      <a href="#">LinkedIn</a>
+      <a href="#">Instagram</a>
+      <a href="#">WhatsApp</a>
+    </div>
+    <p class="ft-copy">
+      &copy; <span id="fyear"></span> ORAT Garment Export House. All rights reserved.
+    </p>
+  </div>
+</footer>
+
+<!-- ============================================================
+     MAIN SCRIPT
+============================================================ -->
+<script>
+(function() {
+'use strict';
+
+/* ── Reduced motion ── */
+const noAnim = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = window.innerWidth < 768;
+
+/* ── GSAP plugins ── */
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── Lenis smooth scroll ── */
+const lenis = new Lenis({
+  duration: 1.2,
+  easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  smoothTouch: false
+});
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add(time => lenis.raf(time * 1000));
+gsap.ticker.lagSmoothing(0);
+
+/* ── Scroll progress bar ── */
+const spEl = document.getElementById('sp');
+lenis.on('scroll', ({ progress }) => { spEl.style.width = (progress * 100) + '%'; });
+
+/* ══════════════════════════════════════
+   CUSTOM CURSOR
+══════════════════════════════════════ */
+const cDot = document.getElementById('cDot');
+const cRing = document.getElementById('cRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+if (!isMobile) {
+  window.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    gsap.to(cDot, { left: mx, top: my, duration: 0.06, ease: 'none' });
+  });
+  (function loopRing() {
+    rx += (mx - rx) * 0.09;
+    ry += (my - ry) * 0.09;
+    cRing.style.left = rx + 'px';
+    cRing.style.top  = ry + 'px';
+    requestAnimationFrame(loopRing);
+  })();
+  document.querySelectorAll('a, button, [data-tilt], .t-dot').forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('c-hover'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('c-hover'));
+  });
+}
+
+/* ══════════════════════════════════════
+   PRELOADER
+══════════════════════════════════════ */
+(function initPreloader() {
+  const pl   = document.getElementById('preloader');
+  const ltrs = pl.querySelectorAll('#pl-text span');
+  const sub  = document.getElementById('pl-sub');
+  const orn  = document.getElementById('pl-orn');
+
+  // SVG ornament draw
+  gsap.set(orn, { strokeDasharray: 500, strokeDashoffset: 500 });
+  gsap.to(orn, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut', delay: 0.2 });
+
+  // Letters fly up
+  gsap.to(ltrs, {
+    y: '0%', opacity: 1, duration: 0.7,
+    stagger: 0.07, ease: 'power3.out', delay: 0.5
+  });
+  gsap.to(sub, { opacity: 1, duration: 0.8, delay: 1.3 });
+
+  // Wipe out
+  gsap.set(pl, { clipPath: 'inset(0 0 0% 0)' });
+  gsap.to(pl, {
+    clipPath: 'inset(0 0 100% 0)',
+    duration: 0.9, delay: 2.8, ease: 'power4.inOut',
+    onComplete: () => {
+      pl.style.display = 'none';
+      revealHero();
+    }
+  });
+})();
+
+function revealHero() {
+  if (noAnim) {
+    document.querySelectorAll('.h-eye,.h-title,.h-sub,.h-cta,.hero-scroll')
+      .forEach(el => { el.style.opacity = '1'; el.style.transform = 'none'; });
+    return;
+  }
+  const tl = gsap.timeline({ delay: 0.15 });
+  tl.to('.h-eye',      { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' })
+    .to('.h-title',    { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, '-=0.5')
+    .to('.h-sub',      { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.6')
+    .to('.h-cta',      { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.5')
+    .to('.hero-scroll',{ opacity: 1, duration: 0.8, ease: 'power3.out' }, '-=0.3');
+}
+
+/* ══════════════════════════════════════
+   THREE.JS HERO — Flowing Fabric
+══════════════════════════════════════ */
+(function initHeroGL() {
+  const canvas = document.getElementById('hero-cv');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = 3;
+
+  const segs = isMobile ? 32 : 64;
+  const geo  = new THREE.PlaneGeometry(6, 5, segs, segs);
+
+  const vs = `
+    varying vec2 vUv;
+    uniform float uTime;
+    void main() {
+      vUv = uv;
+      vec3 pos = position;
+      pos.z += sin(pos.x * 3.0 + uTime) * 0.15;
+      pos.z += sin(pos.y * 2.5 + uTime * 0.8) * 0.10;
+      pos.z += sin((pos.x + pos.y) * 2.0 + uTime * 1.2) * 0.08;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+    }
+  `;
+  const fs = `
+    varying vec2 vUv;
+    uniform float uTime;
+    void main() {
+      float pulse = 0.5 + sin(uTime * 0.4 + vUv.x * 4.0) * 0.5;
+      float alpha = (0.12 + vUv.y * 0.28) * (0.7 + pulse * 0.3);
+      vec3 gold = vec3(0.788, 0.659, 0.298);
+      vec3 dim  = vec3(0.38, 0.30, 0.13);
+      vec3 col  = mix(dim, gold, vUv.y * 0.75 + pulse * 0.25);
+      gl_FragColor = vec4(col, alpha);
+    }
+  `;
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: vs,
+    fragmentShader: fs,
+    uniforms: { uTime: { value: 0 } },
+    transparent: true,
+    side: THREE.DoubleSide
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  scene.add(mesh);
+
+  // Mouse tilt
+  let tRx = 0, tRy = 0, cRx = 0, cRy = 0;
+  window.addEventListener('mousemove', e => {
+    tRy = ((e.clientX / window.innerWidth)  - 0.5) *  0.5;
+    tRx = ((e.clientY / window.innerHeight) - 0.5) * -0.25;
+  });
+
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  });
+
+  const clock = new THREE.Clock();
+  (function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    mat.uniforms.uTime.value = t * 0.7;
+    cRx += (tRx - cRx) * 0.04;
+    cRy += (tRy - cRy) * 0.04;
+    mesh.rotation.x = cRx;
+    mesh.rotation.y = cRy;
+    mesh.rotation.z = t * 0.018;
+    renderer.render(scene, camera);
+  })();
+})();
+
+/* ══════════════════════════════════════
+   NAVBAR
+══════════════════════════════════════ */
+const nav = document.getElementById('nav');
+lenis.on('scroll', ({ scroll }) => nav.classList.toggle('scrolled', scroll > 80));
+
+document.getElementById('nBurger').addEventListener('click',
+  () => document.getElementById('nav-mob').classList.add('open'));
+document.getElementById('nm-close').addEventListener('click', closeMobNav);
+function closeMobNav() { document.getElementById('nav-mob').classList.remove('open'); }
+window.closeMobNav = closeMobNav;
+
+/* ══════════════════════════════════════
+   MARQUEE — populate & CSS animation
+══════════════════════════════════════ */
+(function() {
+  const items = ['SUITS','SHERWANIS','KURTIS','BRIDAL','CORPORATE','BESPOKE','ETHNIC SETS'];
+  const track = document.getElementById('mqTrack');
+  let html = '';
+  for (let r = 0; r < 4; r++) {
+    items.forEach(i => {
+      html += `<span class="mq-item">${i}</span><span class="mq-item mq-dot">·</span>`;
+    });
+  }
+  track.innerHTML = html;
+})();
+
+/* ══════════════════════════════════════
+   ABOUT — Horizontal Scroll
+══════════════════════════════════════ */
+(function initAbout() {
+  const pin    = document.getElementById('aboutPin');
+  const panels = pin.querySelectorAll('.a-panel');
+  const totalW = panels.length * window.innerWidth;
+
+  if (!isMobile) {
+    const hAnim = gsap.to(pin, {
+      x: -(totalW - window.innerWidth),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '#about',
+        start: 'top top',
+        end: () => `+=${totalW - window.innerWidth}`,
+        scrub: 1,
+        pin: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true
+      }
+    });
+
+    // Counters inside pinned section use containerAnimation
+    document.querySelectorAll('.s-num[data-count]').forEach(el => {
+      const target = +el.dataset.count;
+      const suffix = el.dataset.suffix || '';
+      ScrollTrigger.create({
+        trigger: el,
+        containerAnimation: hAnim,
+        start: 'left 80%',
+        once: true,
+        onEnter: () => {
+          const obj = { val: 0 };
+          gsap.to(obj, {
+            val: target, duration: 2, ease: 'power2.out',
+            onUpdate() { el.textContent = Math.round(obj.val) + suffix; }
+          });
+        }
+      });
+    });
+
+    // Stitch SVG paths draw inside pinned section
+    const stitchPaths = document.querySelectorAll('#stitchSvg path');
+    ScrollTrigger.create({
+      trigger: '#stitchSvg',
+      containerAnimation: hAnim,
+      start: 'left 70%',
+      once: true,
+      onEnter: () => {
+        stitchPaths.forEach((p, i) => {
+          const len = p.getTotalLength ? p.getTotalLength() : 600;
+          gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+          gsap.to(p, { strokeDashoffset: 0, duration: 2, delay: i * 0.35, ease: 'power2.inOut' });
+        });
+      }
+    });
+
+  } else {
+    // Mobile fallback: just animate counters on scroll
+    document.querySelectorAll('.s-num[data-count]').forEach(el => {
+      const target = +el.dataset.count;
+      const suffix = el.dataset.suffix || '';
+      ScrollTrigger.create({
+        trigger: el, start: 'top 85%', once: true,
+        onEnter: () => {
+          const obj = { val: 0 };
+          gsap.to(obj, {
+            val: target, duration: 2, ease: 'power2.out',
+            onUpdate() { el.textContent = Math.round(obj.val) + suffix; }
+          });
+        }
+      });
+    });
+  }
+})();
+
+/* ══════════════════════════════════════
+   PRODUCT CARDS — 3D Tilt
+══════════════════════════════════════ */
+if (!isMobile) {
+  document.querySelectorAll('[data-tilt]').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width  - 0.5;
+      const y = (e.clientY - r.top)  / r.height - 0.5;
+      gsap.to(card, {
+        rotateY: x * 14, rotateX: -y * 10,
+        transformPerspective: 900,
+        duration: 0.35, ease: 'power2.out'
+      });
+    });
+    card.addEventListener('mouseleave', () => {
+      gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.55, ease: 'power2.out' });
+    });
+  });
+}
+
+if (!noAnim) {
+  gsap.utils.toArray('.p-card').forEach((card, i) => {
+    gsap.from(card, {
+      opacity: 0, y: 56, duration: 0.85, ease: 'power3.out',
+      delay: (i % 3) * 0.1,
+      scrollTrigger: { trigger: card, start: 'top 88%' }
+    });
+  });
+}
+
+/* ══════════════════════════════════════
+   PROCESS TIMELINE — SVG line draw
+══════════════════════════════════════ */
+(function initProcess() {
+  const line = document.getElementById('procLine');
+  ScrollTrigger.create({
+    trigger: '.proc-section',
+    start: 'top 65%', end: 'bottom 35%',
+    scrub: 1,
+    onUpdate: self => {
+      line.style.strokeDashoffset = 2000 - (self.progress * 2000);
+    }
+  });
+  document.querySelectorAll('.proc-step').forEach((step, i) => {
+    const cnt = step.querySelector('.step-c');
+    gsap.from(cnt, {
+      opacity: 0, x: i % 2 === 0 ? -50 : 50,
+      duration: 0.9, ease: 'power3.out',
+      scrollTrigger: { trigger: step, start: 'top 82%' }
+    });
+    gsap.from(step.querySelector('.step-node'), {
+      opacity: 0, scale: 0.5,
+      duration: 0.7, ease: 'back.out(2)',
+      scrollTrigger: { trigger: step, start: 'top 82%' }
+    });
+  });
+})();
+
+/* ══════════════════════════════════════
+   FABRIC PARALLAX
+══════════════════════════════════════ */
+document.querySelectorAll('.fab-panel').forEach(panel => {
+  const bg  = panel.querySelector('.fab-bg');
+  const txt = panel.querySelector('.fab-txt');
+  gsap.fromTo(bg, { yPercent: -18 }, {
+    yPercent: 18, ease: 'none',
+    scrollTrigger: { trigger: panel, start: 'top bottom', end: 'bottom top', scrub: 1 }
+  });
+  if (!noAnim) {
+    gsap.from(txt, {
+      opacity: 0, x: 48, duration: 1, ease: 'power3.out',
+      scrollTrigger: { trigger: panel, start: 'top 72%' }
+    });
+  }
+});
+
+/* ══════════════════════════════════════
+   SECTION HEADER ENTRANCES
+══════════════════════════════════════ */
+if (!noAnim) {
+  gsap.utils.toArray('.sec-hdr').forEach(hdr => {
+    gsap.from(hdr.children, {
+      opacity: 0, y: 36, duration: 0.8, stagger: 0.1, ease: 'power3.out',
+      scrollTrigger: { trigger: hdr, start: 'top 82%' }
+    });
+  });
+  gsap.utils.toArray('.pr-item').forEach((item, i) => {
+    gsap.from(item, {
+      opacity: 0, x: -20, duration: 0.7, ease: 'power3.out',
+      delay: i * 0.08,
+      scrollTrigger: { trigger: item, start: 'top 88%' }
+    });
+  });
+}
+
+/* ══════════════════════════════════════
+   TESTIMONIALS — 3D Carousel
+══════════════════════════════════════ */
+(function initTestimonials() {
+  const cards = Array.from(document.querySelectorAll('.t-card'));
+  const dots  = Array.from(document.querySelectorAll('.t-dot'));
+  let cur = 0, timer;
+
+  function goTo(idx) {
+    cards.forEach(c => c.classList.remove('tc-active','tc-prev','tc-next'));
+    dots.forEach(d => d.classList.remove('active'));
+    const prev = (idx - 1 + cards.length) % cards.length;
+    const next = (idx + 1) % cards.length;
+    cards[prev].classList.add('tc-prev');
+    cards[idx].classList.add('tc-active');
+    cards[next].classList.add('tc-next');
+    dots[idx].classList.add('active');
+    cur = idx;
+  }
+
+  dots.forEach(d => d.addEventListener('click', () => {
+    clearInterval(timer);
+    goTo(+d.dataset.di);
+    timer = setInterval(() => goTo((cur + 1) % cards.length), 4000);
+  }));
+
+  goTo(0);
+  timer = setInterval(() => goTo((cur + 1) % cards.length), 4000);
+})();
+
+/* ══════════════════════════════════════
+   THREE.JS CONTACT — Particle Field
+══════════════════════════════════════ */
+(function initContactGL() {
+  const canvas = document.getElementById('ct-cv');
+  const el     = document.getElementById('contact');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(1);
+
+  const resize = () => {
+    renderer.setSize(el.offsetWidth, el.offsetHeight);
+    camera.aspect = el.offsetWidth / el.offsetHeight;
+    camera.updateProjectionMatrix();
+  };
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, el.offsetWidth / el.offsetHeight, 0.1, 100);
+  camera.position.z = 5;
+  resize();
+  window.addEventListener('resize', resize);
+
+  const count = isMobile ? 80 : 200;
+  const pos   = new Float32Array(count * 3);
+  const spds  = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    pos[i*3]   = (Math.random() - 0.5) * 14;
+    pos[i*3+1] = (Math.random() - 0.5) * 8;
+    pos[i*3+2] = (Math.random() - 0.5) * 4;
+    spds[i]    = 0.18 + Math.random() * 0.38;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 0.04, color: 0xC9A84C, transparent: true, opacity: 0.55, sizeAttenuation: true
+  }));
+  scene.add(pts);
+
+  let inView = false;
+  ScrollTrigger.create({
+    trigger: '#contact', start: 'top bottom', end: 'bottom top',
+    onEnter: () => inView = true,
+    onLeave: () => inView = false,
+    onEnterBack: () => inView = true,
+    onLeaveBack: () => inView = false
+  });
+
+  const clk = new THREE.Clock();
+  (function animate() {
+    requestAnimationFrame(animate);
+    if (!inView) return;
+    const pa = geo.attributes.position.array;
+    for (let i = 0; i < count; i++) {
+      pa[i*3+1] += spds[i] * 0.004;
+      if (pa[i*3+1] > 4.5) pa[i*3+1] = -4.5;
+    }
+    geo.attributes.position.needsUpdate = true;
+    pts.rotation.y = clk.getElapsedTime() * 0.025;
+    renderer.render(scene, camera);
+  })();
+})();
+
+/* ══════════════════════════════════════
+   CONTACT FORM
+══════════════════════════════════════ */
+document.getElementById('ctForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const btn  = document.getElementById('fBtn');
+  const span = btn.querySelector('span');
+  span.textContent = 'Sending…';
+  btn.disabled = true;
+  setTimeout(() => {
+    span.textContent = '✓ Sent Successfully';
+    e.target.reset();
+    setTimeout(() => { span.textContent = 'Send Enquiry →'; btn.disabled = false; }, 3500);
+  }, 1400);
+});
+document.getElementById('fBtn').addEventListener('click', function(e) {
+  const r = this.getBoundingClientRect();
+  const rp = document.createElement('span');
+  const sz = Math.max(r.width, r.height);
+  rp.style.cssText = `width:${sz}px;height:${sz}px;left:${e.clientX-r.left-sz/2}px;top:${e.clientY-r.top-sz/2}px;`;
+  rp.classList.add('ripple');
+  this.appendChild(rp);
+  setTimeout(() => rp.remove(), 600);
+});
+
+/* ── Footer year ── */
+document.getElementById('fyear').textContent = new Date().getFullYear();
+
+/* ── Resize refresh ── */
+window.addEventListener('resize', () => ScrollTrigger.refresh());
+
+})();
+</script>
+</body>
+</html>
